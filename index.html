@@ -257,6 +257,8 @@ function setCategory(value, button) {
 
 document.getElementById('search').addEventListener('input', render);
 
+document.getElementById('sortGames').addEventListener('change', render);
+
 function render() {
   const container = document.getElementById('games');
   const search = document.getElementById('search').value.toLowerCase();
