@@ -7,9 +7,7 @@
 <title>ABDAlMJEED STORE</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -31,10 +29,7 @@ header h1 {
   font-size: 27px;
 }
 
-header p {
-  color: #c8b2d8;
-  margin-bottom: 0;
-}
+header p { color: #c8b2d8; }
 
 .search {
   width: 90%;
@@ -47,7 +42,6 @@ header p {
   background: #171020;
   color: white;
   font-size: 16px;
-  outline: none;
 }
 
 .categories {
@@ -55,7 +49,7 @@ header p {
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 5px 10px 20px;
+  padding: 5px 10px 15px;
 }
 
 .categories button {
@@ -67,9 +61,30 @@ header p {
   cursor: pointer;
 }
 
-.categories button.active,
-.categories button:hover {
+.categories button.active {
   background: #8700c9;
+}
+
+.sort-box {
+  text-align: center;
+  padding: 10px;
+}
+
+.sort-box select {
+  background: #21102f;
+  color: white;
+  padding: 12px;
+  border: 1px solid #8120b8;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 300px;
+  font-size: 15px;
+}
+
+.counter {
+  text-align: center;
+  color: #c5a1dc;
+  padding: 5px;
 }
 
 .games {
@@ -87,12 +102,10 @@ header p {
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
-  transition: .2s;
 }
 
 .game:hover {
   border-color: #d000ff;
-  transform: translateY(-3px);
 }
 
 .game img {
@@ -102,9 +115,7 @@ header p {
   background: #0d0912;
 }
 
-.game-info {
-  padding: 10px;
-}
+.game-info { padding: 10px; }
 
 .game h3 {
   margin: 5px 0;
@@ -147,12 +158,10 @@ header p {
   border-radius: 12px;
 }
 
-.details h2 {
-  color: #d58aff;
-}
+.details h2 { color: #d58aff; }
 
 .details p {
-  line-height: 1.8;
+  line-height: 1.9;
   color: #ddd;
 }
 
@@ -193,28 +202,30 @@ footer {
 >
 
 <div class="categories">
-  <button class="active" onclick="setCategory('الكل',this)">الكل</button>
-  <button onclick="setCategory('أكشن',this)">أكشن</button>
-  <button onclick="setCategory('رعب',this)">رعب</button>
-  <button onclick="setCategory('مغامرات',this)">مغامرات</button>
-  <button onclick="setCategory('رياضة',this)">رياضة</button>
-  <button onclick="setCategory('سباق',this)">سباق</button>
+  <button class="active" data-category="الكل">الكل</button>
+  <button data-category="أكشن">أكشن</button>
+  <button data-category="رعب">رعب</button>
+  <button data-category="مغامرات">مغامرات</button>
+  <button data-category="رياضة">رياضة</button>
+  <button data-category="سباق">سباق</button>
 </div>
 
-<div <div style="text-align:center;padding:10px">
-  <select id="sortGames" style="background:#21102f;color:white;padding:12px;border:1px solid #8120b8;border-radius:10px">
+<div class="sort-box">
+  <select id="sortGames">
     <option value="default">الترتيب الافتراضي</option>
     <option value="rating">الأعلى تقييماً</option>
     <option value="lowRating">الأقل تقييماً</option>
     <option value="size">الأصغر حجماً</option>
   </select>
 </div>
+
+<div class="counter" id="counter">عدد الألعاب: 0</div>
+
+<div class="games" id="games">
   <div class="message">جاري تحميل الألعاب...</div>
 </div>
 
-<footer>
-  ABDAlMJEED STORE
-</footer>
+<footer>ABDAlMJEED STORE</footer>
 
 <script>
 let allGames = [];
@@ -224,36 +235,38 @@ async function loadGames() {
   const container = document.getElementById('games');
 
   try {
-    const response = await fetch('./games.json');
+    const response = await fetch('./games.json?t=' + Date.now());
 
     if (!response.ok) {
       throw new Error('تعذر تحميل الألعاب');
     }
 
-    allGames = await response.json();
+    const data = await response.json();
 
-    if (!Array.isArray(allGames)) {
-      throw new Error('صيغة ملف الألعاب غير صحيحة');
+    if (!Array.isArray(data)) {
+      throw new Error('ملف الألعاب غير صحيح');
     }
 
+    allGames = data;
     render();
 
   } catch (error) {
     container.innerHTML =
-      '<div class="message">تعذر تحميل الألعاب. تأكد من ملف games.json</div>';
+      '<div class="message">تعذر تحميل الألعاب. تحقق من games.json</div>';
   }
 }
 
-function setCategory(value, button) {
-  category = value;
+document.querySelectorAll('.categories button').forEach(button => {
+  button.addEventListener('click', () => {
+    category = button.dataset.category;
 
-  document.querySelectorAll('.categories button')
-    .forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.categories button')
+      .forEach(b => b.classList.remove('active'));
 
-  button.classList.add('active');
-
-  render();
-}
+    button.classList.add('active');
+    render();
+  });
+});
 
 document.getElementById('search').addEventListener('input', render);
 
@@ -261,9 +274,11 @@ document.getElementById('sortGames').addEventListener('change', render);
 
 function render() {
   const container = document.getElementById('games');
-  const search = document.getElementById('search').value.toLowerCase();
 
-  const filtered = allGames.filter(g => {
+  const search = document.getElementById('search').value.toLowerCase();
+  const sort = document.getElementById('sortGames').value;
+
+  let filtered = allGames.filter(g => {
     const name = g.name || g.title || '';
     const matchesName = name.toLowerCase().includes(search);
     const matchesCategory =
@@ -271,6 +286,21 @@ function render() {
 
     return matchesName && matchesCategory;
   });
+
+  if (sort === 'rating') {
+    filtered.sort((a,b) => getRating(b) - getRating(a));
+  }
+
+  if (sort === 'lowRating') {
+    filtered.sort((a,b) => getRating(a) - getRating(b));
+  }
+
+  if (sort === 'size') {
+    filtered.sort((a,b) => getSize(a) - getSize(b));
+  }
+
+  document.getElementById('counter').textContent =
+    'عدد الألعاب: ' + filtered.length;
 
   if (filtered.length === 0) {
     container.innerHTML =
@@ -282,22 +312,44 @@ function render() {
     const index = allGames.indexOf(g);
 
     return `
-      <div class="game" onclick="showDetails(${index})">
+      <div class="game" data-index="${index}">
         <img
           src="${escapeHTML(g.image || g.cover || '')}"
           alt="${escapeHTML(g.name || g.title || 'لعبة')}"
           loading="lazy"
         >
-
         <div class="game-info">
           <h3>${escapeHTML(g.name || g.title || 'لعبة')}</h3>
           <p>التصنيف: ${escapeHTML(g.category || 'غير محدد')}</p>
           <p>الحجم: ${escapeHTML(g.size || 'غير محدد')}</p>
+          <p>التقييم: ${escapeHTML(g.rating || 'غير محدد')}</p>
         </div>
       </div>
     `;
   }).join('');
 }
+
+function getRating(g) {
+  const value = parseFloat(String(g.rating || '').replace(',', '.'));
+  return Number.isFinite(value) ? value : 0;
+}
+
+function getSize(g) {
+  const match = String(g.size || '').match(/[\d.]+/);
+  if (!match) return Infinity;
+
+  const number = parseFloat(match[0]);
+  return String(g.size).toLowerCase().includes('gb')
+    ? number
+    : Infinity;
+}
+
+document.getElementById('games').addEventListener('click', function(e) {
+  const card = e.target.closest('.game');
+  if (!card) return;
+
+  showDetails(Number(card.dataset.index));
+});
 
 function showDetails(index) {
   const g = allGames[index];
@@ -330,7 +382,8 @@ function showDetails(index) {
     '\nاللغة: ' + (g.language || 'غير محدد') +
     '\nسنة الإصدار: ' + (g.year || 'غير محدد');
 
-info.style.whiteSpace = 'pre-line';
+  info.style.whiteSpace = 'pre-line';
+
   const description = document.createElement('p');
   description.textContent = g.description || 'لا يوجد وصف للعبة.';
 
