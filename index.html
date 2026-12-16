@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة ألعاب PS4</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080d1b;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #101b35;
+  padding: 25px 15px;
+  text-align: center;
+  border-bottom: 2px solid #1768ff;
+}
+
+header h1 {
+  color: #3985ff;
+  margin: 5px;
+}
+
+header p {
+  color: #aaa;
+}
+
+.search {
+  width: 90%;
+  max-width: 500px;
+  padding: 14px;
+  margin: 20px auto;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid #33466b;
+  background: #15213a;
+  color: white;
+  font-size: 16px;
+}
+
+.categories {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 10px;
+}
+
+.categories button {
+  background: #172b50;
+  color: white;
+  border: 1px solid #31558d;
+  padding: 11px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.categories button.active {
+  background: #1768ff;
+}
+
+.container {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(155px, 1fr));
+  gap: 15px;
+  padding: 20px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.card {
+  background: #14213b;
+  border: 1px solid #263e68;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  background: #253451;
+}
+
+.info {
+  padding: 12px;
+}
+
+.info h3 {
+  font-size: 16px;
+  margin: 5px 0 12px;
+}
+
+.info p {
+  color: #b5c3da;
+  font-size: 13px;
+}
+
+.download {
+  display: block;
+  text-align: center;
+  background: #1768ff;
+  color: white;
+  padding: 11px;
+  border-radius: 8px;
+  text-decoration: none;
+  margin-top: 12px;
+}
+
+.download.disabled {
+  background: #45516a;
+  pointer-events: none;
+}
+
+#message {
+  text-align: center;
+  padding: 35px 15px;
+  color: #aab9d1;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8291aa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>مكتبة ألعاب PS4</h1>
+  <p>مكتبتك العربية للألعاب</p>
+</header>
+
+<input
+  class="search"
+  id="search"
+  placeholder="ابحث عن لعبة..."
+>
+
+<div class="categories">
+  <button class="active" data-category="الكل">الكل</button>
+  <button data-category="أكشن">أكشن</button>
+  <button data-category="رعب">رعب</button>
+  <button data-category="مغامرات">مغامرات</button>
+  <button data-category="رياضة">رياضة</button>
+  <button data-category="سباق">سباق</button>
+</div>
+
+<main class="container" id="games"></main>
+
+<div id="message">جاري تحميل الألعاب...</div>
+
+<footer>
+  مكتبة ألعاب PlayStation 4
+  <br>
+  جميع الحقوق لأصحابها
+</footer>
+
+<script>
+const container = document.getElementById("games");
+const message = document.getElementById("message");
+const search = document.getElementById("search");
+
+let games = [];
+let category = "الكل";
+
+async function loadGames() {
+  try {
+    const response = await fetch("./games.json");
+
+    if (!response.ok) {
+      throw new Error("تعذر تحميل البيانات");
+    }
+
+    games = await response.json();
+    renderGames();
+
+  } catch (error) {
+    message.textContent =
+      "تعذر تحميل الألعاب. تأكد من إعداد المكتبة.";
+  }
+}
+
+function renderGames() {
+  container.replaceChildren();
+
+  const query = search.value.trim().toLowerCase();
+
+  const filtered = games.filter(game => {
+    const matchesName =
+      (game.title || "").toLowerCase().includes(query);
+
+    const matchesCategory =
+      category === "الكل" ||
+      game.category === category;
+
+    return matchesName && matchesCategory;
+  });
+
+  message.textContent = filtered.length
+    ? ""
+    : "لا توجد ألعاب مطابقة حالياً.";
+
+  filtered.forEach(game => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.src = game.cover || "";
+    img.alt = game.title || "لعبة PS4";
+    img.loading = "lazy";
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const title = document.createElement("h3");
+    title.textContent = game.title || "لعبة بدون اسم";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "التصنيف: " + (game.category || "غير محدد");
+
+    const size = document.createElement("p");
+    size.textContent =
+      "الحجم: " + (game.size || "غير محدد");
+
+    const version = document.createElement("p");
+    version.textContent =
+      "الإصدار: " + (game.version || "غير محدد");
+
+    const link = document.createElement("a");
+    link.className = "download";
+
+    if (game.downloadUrl) {
+      link.href = game.downloadUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "صفحة التحميل";
+    } else {
+      link.classList.add("disabled");
+      link.textContent = "لا يوجد رابط";
+    }
+
+    info.append(title, details, size, version, link);
+    card.append(img, info);
+    container.append(card);
+  });
+}
+
+search.addEventListener("input", renderGames);
+
+document.querySelectorAll(".categories button")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".categories button")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+    category = button.dataset.category;
+    renderGames();
+  });
+});
+
+loadGames();
+</script>
+
+</body>
+</html>
