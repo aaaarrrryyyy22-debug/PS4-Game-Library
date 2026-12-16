@@ -313,9 +313,15 @@ function showDetails(index) {
   const info = document.createElement('p');
   info.textContent =
     'التصنيف: ' + (g.category || 'غير محدد') +
-    ' | الحجم: ' + (g.size || 'غير محدد') +
-    ' | الإصدار: ' + (g.version || 'غير محدد');
+    '\nالحجم: ' + (g.size || 'غير محدد') +
+    '\nالإصدار: ' + (g.version || 'غير محدد') +
+    '\nالتقييم: ' + (g.rating || 'غير محدد') +
+    '\nعدد اللاعبين: ' + (g.players || 'غير محدد') +
+    '\nنمط اللعب: ' + (g.mode || 'غير محدد') +
+    '\nاللغة: ' + (g.language || 'غير محدد') +
+    '\nسنة الإصدار: ' + (g.year || 'غير محدد');
 
+info.style.whiteSpace = 'pre-line';
   const description = document.createElement('p');
   description.textContent = g.description || 'لا يوجد وصف للعبة.';
 
