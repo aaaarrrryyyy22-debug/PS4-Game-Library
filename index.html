@@ -201,7 +201,14 @@ footer {
   <button onclick="setCategory('سباق',this)">سباق</button>
 </div>
 
-<div class="games" id="games">
+<div <div style="text-align:center;padding:10px">
+  <select id="sortGames" style="background:#21102f;color:white;padding:12px;border:1px solid #8120b8;border-radius:10px">
+    <option value="default">الترتيب الافتراضي</option>
+    <option value="rating">الأعلى تقييماً</option>
+    <option value="lowRating">الأقل تقييماً</option>
+    <option value="size">الأصغر حجماً</option>
+  </select>
+</div>
   <div class="message">جاري تحميل الألعاب...</div>
 </div>
 
