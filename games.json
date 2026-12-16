@@ -1,3 +1,4 @@
+
 [
   {
     "name": "INSIDE",
@@ -11,5 +12,19 @@
     "year": "2016",
     "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/304430/library_600x900.jpg",
     "description": "لعبة ألغاز وغموض ومغامرات."
+  },
+  {
+    "name": "Cat Quest",
+    "category": "مغامرات",
+    "size": "حجم تقريبي 0.3 GB",
+    "version": "1.00",
+    "rating": "8/10",
+    "players": "لاعب واحد",
+    "mode": "أوفلاين",
+    "language": "إنجليزي",
+    "year": "2017",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/593280/library_600x900.jpg",
+    "description": "مغامرة RPG في عالم مفتوح، قتال بالسيوف والسحر واستكشاف الكهوف."
   }
 ]
+
