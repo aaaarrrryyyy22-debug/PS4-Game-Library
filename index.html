@@ -120,7 +120,7 @@ function render(){
 
  document.getElementById('games').innerHTML=
  filtered.length?filtered.map(g=>`
- <div class="game">
+ <div class="game" onclick="showDetails(${JSON.stringify(g).replace(/</g,'\\u003c')})" style="cursor:pointer">
  <img src="${g.image||g.cover||''}" alt=""
  onerror="this.style.display='none'">
  <div class="info">
@@ -137,6 +137,33 @@ function escapeHTML(s){
  '"':'&quot;',"'":'&#39;'
  }[c]));
 }
+
+function showDetails(g){
+ const name=escapeHTML(g.name||g.title||'لعبة');
+ const image=escapeHTML(g.image||g.cover||'');
+ const description=escapeHTML(g.description||'لا يوجد وصف');
+ const size=escapeHTML(g.size||'غير محدد');
+ const category=escapeHTML(g.category||'ألعاب PS4');
+
+ const old=document.getElementById('details');
+ if(old)old.remove();
+
+ document.body.insertAdjacentHTML('beforeend',`
+ <div id="details" style="
+ position:fixed;inset:0;background:#090610;
+ z-index:99;overflow:auto;padding:25px;color:white">
+ <button onclick="document.getElementById('details').remove()"
+ style="background:#8c29df;color:white;padding:12px;border:0;border-radius:9px">
+ رجوع
+ </button>
+ <h2>${name}</h2>
+ <img src="${image}" style="width:100%;max-height:350px;object-fit:contain">
+ <p>التصنيف: ${category}</p>
+ <p>الحجم: ${size}</p>
+ <p>${description}</p>
+ </div>`);
+}
+
 loadGames();
 </script>
 </body>
